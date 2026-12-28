@@ -1,0 +1,24 @@
+# Environment secrets
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Local SQLite preview DB
+database/*.db
+database/*.sqlite*
+
+# Generated reports (keep folder)
+reports/*.pdf
+reports/*.csv
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
