@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — {{ app_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <!-- Left Cybersecurity Identity Panel -->
+    <section class="auth-brand-panel">
+      <div>
+        <div class="brand-lockup">
+          <div class="brand-shield" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-lockup-text">
+            <span class="brand-lockup-title">SentinelAPI Guard</span>
+            <span class="brand-lockup-sub">Threat Detection Center</span>
+          </div>
+        </div>
+
+        <div class="auth-hero">
+          <div class="auth-hero-pill">
+            <span class="pulse-dot"></span>
+            Real-Time API Protection Active
+          </div>
+          <h1>Secure API Access Monitoring &amp; Threat Detection</h1>
+          <p>
+            Protect every REST endpoint with JWT authentication, bcrypt encryption,
+            real-time anomaly scoring, sliding-window rate limiting, automatic IP blocking,
+            and instant Gmail security alerts.
+          </p>
+        </div>
+      </div>
+
+      <div class="auth-features">
+        <div class="auth-feature-card">
+          <strong>Live Request Telemetry</strong>
+          <span>Tracks GET, POST, PUT, DELETE, IPs, status codes, and response latency.</span>
+        </div>
+        <div class="auth-feature-card">
+          <strong>Brute-Force Shield</strong>
+          <span>Flags repeated failed logins and auto-blocks offending IP addresses.</span>
+        </div>
+        <div class="auth-feature-card">
+          <strong>Gmail Alert Pipeline</strong>
+          <span>Sends critical incident alerts with cooldown deduplication via SMTP.</span>
+        </div>
+        <div class="auth-feature-card">
+          <strong>MySQL Audit Storage</strong>
+          <span>Normalized schema with full history, RBAC roles, and PDF/CSV reports.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Auth Form Panel -->
+    <section class="auth-form-panel">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
+        <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <div id="auth-message" class="alert-banner hidden" role="alert"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate>
+        <h2 class="auth-form-heading">Welcome back</h2>
+        <p class="auth-form-sub">Sign in with your email or username to receive a JWT access token.</p>
+
+        <div class="form-group">
+          <label for="login-identifier">Email or Username</label>
+          <input id="login-identifier" class="form-control" type="text" placeholder="vaishnavi127716@gmail.com" autocomplete="username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-wrap">
+            <input id="login-password" class="form-control" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" data-target="login-password">Show</button>
+          </div>
+        </div>
+
+        <button id="login-submit" class="btn btn-primary btn-block" type="submit">
+          Sign In Securely
+        </button>
+
+        <details class="demo-hint">
+          <summary>Initial admin &amp; setup note</summary>
+          <p style="margin:8px 0 6px;">
+            Admin Gmail: <code>{{ admin_email }}</code><br>
+            Username: <code>vaishnavi</code>
+          </p>
+          <p style="margin:0;">
+            The initial password is set by <code>ADMIN_INITIAL_PASSWORD</code> in your local <code>.env</code> file
+            (hashed with bcrypt on startup).
+          </p>
+        </details>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden" novalidate>
+        <h2 class="auth-form-heading">Create API User</h2>
+        <p class="auth-form-sub">New registrations receive the standard <strong>user</strong> role for protected API access.</p>
+
+        <div class="form-group">
+          <label for="reg-fullname">Full Name</label>
+          <input id="reg-fullname" class="form-control" type="text" placeholder="e.g. Kavya Nair" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input id="reg-email" class="form-control" type="email" placeholder="kavya@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" class="form-control" type="text" placeholder="kavya_dev" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password (min 8 chars, letters + numbers)</label>
+          <div class="input-wrap">
+            <input id="reg-password" class="form-control" type="password" placeholder="StrongPass123" required>
+            <button type="button" class="pw-toggle" data-target="reg-password">Show</button>
+          </div>
+        </div>
+
+        <button id="register-submit" class="btn btn-lime btn-block" type="submit">
+          Register &amp; Generate JWT
+        </button>
+      </form>
+
+      <!-- Standard User Authenticated Session View -->
+      <div id="user-session-view" class="user-session-card hidden">
+        <span class="badge badge-lime">JWT Authenticated</span>
+        <h3 style="margin:10px 0 4px;color:var(--royal-purple);" id="session-user-name">User</h3>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--ink-muted);" id="session-user-meta"></p>
+        <p style="margin:0;font-size:12.5px;color:var(--ink);">
+          Your role is <strong>user</strong>. Admin monitoring routes require <code>admin</code> or <code>analyst</code> privileges,
+          but you can test protected endpoints below or copy your JWT into Postman:
+        </p>
+        <div class="token-box" id="session-token-box"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-copy-jwt" class="btn btn-primary btn-sm" type="button">Copy JWT</button>
+          <button id="btn-test-protected" class="btn btn-lime btn-sm" type="button">Test GET /api/protected/items</button>
+          <button id="btn-user-logout" class="btn btn-ghost btn-sm" type="button">Secure Logout</button>
+        </div>
+        <pre id="user-test-output" class="response-console hidden" style="margin-top:12px;max-height:180px;"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

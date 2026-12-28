@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — {{ app_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <div class="brand-shield" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-lockup-text">
+            <span class="brand-lockup-title">SentinelAPI Guard</span>
+            <span class="brand-lockup-sub">Security Console</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="nav-section-label">Monitoring</div>
+        <button class="nav-item active" data-view="overview" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-item" data-view="logs" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          API Monitoring
+        </button>
+        <button class="nav-item" data-view="alerts" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          Threat Alerts
+          <span id="nav-open-alerts-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="blocked" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>
+          Blocked IPs
+        </button>
+        <button class="nav-item" data-view="logins" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+          Login History
+        </button>
+
+        <div class="nav-section-label">Protection &amp; Tools</div>
+        <button class="nav-item" data-view="email" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+          Email Alerts
+        </button>
+        <button class="nav-item" data-view="reports" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          Reports &amp; Export
+        </button>
+        <button class="nav-item" data-view="tester" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l3 3-3 3M13 15h3"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          Live API Tester
+        </button>
+        <button id="nav-users-btn" class="nav-item" data-view="users" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          Users &amp; RBAC
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-chip">
+          <div class="avatar" id="user-avatar">V</div>
+          <div class="admin-chip-meta">
+            <div class="admin-chip-name" id="sidebar-user-name">{{ admin_name }}</div>
+            <div class="admin-chip-role" id="sidebar-user-role">admin</div>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn btn-lime btn-sm btn-block" type="button">
+          Secure Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <h1 id="topbar-title" class="page-title">Security Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <span id="db-pill" class="status-pill">DB: ...</span>
+          <span id="smtp-pill" class="status-pill warn">Gmail: ...</span>
+          <button id="live-toggle-btn" class="status-pill live" type="button" title="Toggle 5s auto-refresh">
+            <span id="live-dot" class="pulse-dot"></span>
+            <span id="live-label">LIVE</span>
+          </button>
+          <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===================== VIEW 1: OVERVIEW ===================== -->
+        <section id="view-overview" class="view-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card accent-purple">
+              <span class="kpi-label">Total API Requests</span>
+              <span class="kpi-value" id="kpi-total-req">0</span>
+              <span class="kpi-meta" id="kpi-latency">Avg latency: 0 ms</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Successful Requests</span>
+              <span class="kpi-value" id="kpi-success-req" style="color:var(--success);">0</span>
+              <span class="kpi-meta">HTTP 2xx / 3xx</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Failed Requests</span>
+              <span class="kpi-value" id="kpi-failed-req" style="color:var(--danger);">0</span>
+              <span class="kpi-meta">HTTP 4xx / 5xx</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Detected Threats</span>
+              <span class="kpi-value" id="kpi-total-threats">0</span>
+              <span class="kpi-meta" id="kpi-open-threats">0 open alerts</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Suspicious IPs</span>
+              <span class="kpi-value" id="kpi-suspicious-ips" style="color:var(--warning);">0</span>
+              <span class="kpi-meta">Unique flagged sources</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Blocked IPs</span>
+              <span class="kpi-value" id="kpi-blocked-ips">0</span>
+              <span class="kpi-meta">Active containment</span>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">API Traffic Activity (Last 24 Hours)</h2>
+                  <div class="card-subtitle">Successful vs. failed/blocked requests grouped by 2-hour interval</div>
+                </div>
+                <span class="badge badge-lime" id="overview-updated-at">Live</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrap">
+                  <canvas id="chart-traffic"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">HTTP Methods Distribution</h2>
+                  <div class="card-subtitle">GET, POST, PUT, DELETE breakdown</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrap">
+                  <canvas id="chart-methods"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Threat Severity Breakdown</h2>
+                  <div class="card-subtitle">Distribution across critical, high, medium, and low</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrap sm">
+                  <canvas id="chart-severity"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top Suspicious IP Addresses</h2>
+                  <div class="card-subtitle">Ranked by total triggered threat alerts</div>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>IP Address</th>
+                      <th>Alerts</th>
+                      <th>Top Severity</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-suspicious-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Security Alerts</h2>
+                  <div class="card-subtitle">Latest threats logged to database</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="alerts" type="button">View All</button>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Threat</th>
+                      <th>IP</th>
+                      <th>Severity</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-alerts-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Login Activities</h2>
+                  <div class="card-subtitle">Authentication attempts (success, failed, blocked)</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="logins" type="button">View All</button>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Account / Identifier</th>
+                      <th>IP Address</th>
+                      <th>Status</th>
+                      <th>Time (UTC)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-logins-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: API MONITORING LOGS ===================== -->
+        <section id="view-logs" class="view-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">API Access Monitoring Logs</h2>
+                <div class="card-subtitle">Real-time record of every GET, POST, PUT, and DELETE API call</div>
+              </div>
+              <div class="filter-bar">
+                <input id="logs-search" class="filter-input" type="search" placeholder="Search endpoint, IP, agent...">
+                <select id="logs-method" class="filter-input" style="min-width:110px;">
+                  <option value="">All Methods</option>
+                  <option value="GET">GET</option>
+                  <option value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+                <select id="logs-status" class="filter-input" style="min-width:115px;">
+                  <option value="">All Status</option>
+                  <option value="2xx">2xx Success</option>
+                  <option value="4xx">4xx Client Err</option>
+                  <option value="5xx">5xx Server Err</option>
+                  <option value="401">401 Unauth</option>
+                  <option value="403">403 Forbidden</option>
+                  <option value="429">429 Rate Limit</option>
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--royal-purple);">
+                  <input id="logs-threat-only" type="checkbox"> Threats only
+                </label>
+                <button id="btn-logs-export" class="btn btn-ghost btn-sm" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Status</th>
+                    <th>IP Address</th>
+                    <th>Latency</th>
+                    <th>User</th>
+                    <th>Flag</th>
+                    <th>Timestamp (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar">
+              <span id="logs-page-info">Showing 0 logs</span>
+              <div style="display:flex;gap:8px;">
+                <button id="logs-prev" class="btn btn-ghost btn-sm" type="button">Previous</button>
+                <button id="logs-next" class="btn btn-ghost btn-sm" type="button">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 3: THREAT ALERTS ===================== -->
+        <section id="view-alerts" class="view-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Threat Alert Management</h2>
+                <div class="card-subtitle">Investigate, resolve, or simulate automated security alerts</div>
+              </div>
+              <div class="filter-bar">
+                <input id="alerts-search" class="filter-input" type="search" placeholder="Search IP or details...">
+                <select id="alerts-severity" class="filter-input" style="min-width:120px;">
+                  <option value="">All Severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+                <select id="alerts-status" class="filter-input" style="min-width:120px;">
+                  <option value="">All Status</option>
+                  <option value="open">Open</option>
+                  <option value="investigating">Investigating</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+                <button id="btn-open-simulate" class="btn btn-lime btn-sm" type="button">+ Simulate Threat</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Threat Type</th>
+                    <th>Severity</th>
+                    <th>IP Address</th>
+                    <th>Action Taken</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Created (UTC)</th>
+                    <th>Manage</th>
+                  </tr>
+                </thead>
+                <tbody id="alerts-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: BLOCKED IPS ===================== -->
+        <section id="view-blocked" class="view-panel hidden">
+          <div class="card" id="block-ip-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Block Suspicious IP Address</h2>
+                <div class="card-subtitle">Immediately block requests from an offending IPv4/IPv6 source</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="block-ip-form" class="inline-form-grid">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">IP Address</label>
+                  <input id="blk-ip" class="form-control" type="text" placeholder="e.g. 198.51.100.77" required>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Reason</label>
+                  <input id="blk-reason" class="form-control" type="text" placeholder="Repeated unauthorized probes" required>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Threat Type</label>
+                  <select id="blk-type" class="form-control">
+                    <option value="MANUAL_BLOCK">MANUAL_BLOCK</option>
+                    <option value="BRUTE_FORCE_ATTACK">BRUTE_FORCE_ATTACK</option>
+                    <option value="SUSPICIOUS_IP">SUSPICIOUS_IP</option>
+                    <option value="RATE_LIMIT_EXCEEDED">RATE_LIMIT_EXCEEDED</option>
+                    <option value="API_ABUSE">API_ABUSE</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Minutes (0=perm)</label>
+                  <input id="blk-duration" class="form-control" type="number" min="0" value="30">
+                </div>
+                <button class="btn btn-primary" type="submit">Block IP</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Blocked IP Registry</h2>
+                <div class="card-subtitle">Active and historical IP containment records</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>IP Address</th>
+                    <th>Threat Type</th>
+                    <th>Reason</th>
+                    <th>State</th>
+                    <th>Expires (UTC)</th>
+                    <th>Blocked By</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="blocked-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: LOGIN HISTORY ===================== -->
+        <section id="view-logins" class="view-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Authentication &amp; Login History</h2>
+                <div class="card-subtitle">Every sign-in, failed attempt, and blocked brute-force probe</div>
+              </div>
+              <div class="filter-bar">
+                <input id="logins-search" class="filter-input" type="search" placeholder="Search email, IP, reason...">
+                <select id="logins-status" class="filter-input" style="min-width:120px;">
+                  <option value="">All Status</option>
+                  <option value="success">Success</option>
+                  <option value="failed">Failed</option>
+                  <option value="blocked">Blocked</option>
+                </select>
+                <button id="btn-logins-export" class="btn btn-ghost btn-sm" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Identifier</th>
+                    <th>IP Address</th>
+                    <th>Status</th>
+                    <th>Failure Reason</th>
+                    <th>User Agent</th>
+                    <th>Timestamp (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody id="logins-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 6: EMAIL ALERTS ===================== -->
+        <section id="view-email" class="view-panel hidden">
+          <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <div class="kpi-card accent-purple">
+              <span class="kpi-label">Emails Sent</span>
+              <span class="kpi-value" id="email-stat-sent">0</span>
+              <span class="kpi-meta">Delivered via Gmail SMTP</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Duplicates Skipped</span>
+              <span class="kpi-value" id="email-stat-skipped">0</span>
+              <span class="kpi-meta">Suppressed by cooldown</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Not Configured</span>
+              <span class="kpi-value" id="email-stat-unconf" style="color:var(--warning);">0</span>
+              <span class="kpi-meta">Set App Password in .env</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Delivery Failed</span>
+              <span class="kpi-value" id="email-stat-failed" style="color:var(--danger);">0</span>
+              <span class="kpi-meta">SMTP error logged</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Gmail SMTP Configuration Status</h2>
+                  <div class="card-subtitle">Credentials stay strictly server-side inside <code>.env</code></div>
+                </div>
+                <button id="btn-send-test-email" class="btn btn-lime btn-sm" type="button">Send Test Alert Email</button>
+              </div>
+              <div class="card-body">
+                <dl class="info-kv" id="email-config-kv"></dl>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monitored Email Trigger Events</h2>
+                  <div class="card-subtitle">Configured critical security events that notify {{ admin_name }}</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="event-chip-list" id="email-events-list"></div>
+                <div id="email-test-feedback" class="alert-banner info hidden" style="margin-top:16px;margin-bottom:0;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Notification Delivery Log</h2>
+                <div class="card-subtitle">Per-alert email dispatch status</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Alert ID</th>
+                    <th>Threat Type</th>
+                    <th>Severity</th>
+                    <th>IP Address</th>
+                    <th>Email Status</th>
+                    <th>Details / Error</th>
+                    <th>Timestamp (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody id="email-deliveries-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 7: REPORTS & EXPORT ===================== -->
+        <section id="view-reports" class="view-panel hidden">
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-body">
+                <span class="badge badge-lime">Executive PDF</span>
+                <h3 style="margin:12px 0 6px;color:var(--royal-purple);">Security Summary Report</h3>
+                <p style="font-size:13px;color:var(--ink-muted);line-height:1.5;margin:0 0 16px;">
+                  Generate a formatted PDF containing KPIs, recent threat alerts, email delivery status, and active blocked IPs.
+                </p>
+                <button class="btn btn-primary btn-block" id="btn-dl-pdf" type="button">Generate &amp; Download PDF</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <span class="badge badge-purple">CSV Export</span>
+                <h3 style="margin:12px 0 6px;color:var(--royal-purple);">Threat Alerts Export</h3>
+                <p style="font-size:13px;color:var(--ink-muted);line-height:1.5;margin:0 0 16px;">
+                  Download up to 500 threat alert records with severity, action taken, and Gmail status for audit review.
+                </p>
+                <button class="btn btn-ghost btn-block" data-csv="alerts" type="button">Download Alerts CSV</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <span class="badge badge-purple">CSV Export</span>
+                <h3 style="margin:12px 0 6px;color:var(--royal-purple);">API Logs &amp; Logins CSV</h3>
+                <p style="font-size:13px;color:var(--ink-muted);line-height:1.5;margin:0 0 16px;">
+                  Export raw HTTP request logs or authentication history to CSV for Excel or SIEM analysis.
+                </p>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-ghost btn-sm" style="flex:1;" data-csv="logs" type="button">API Logs</button>
+                  <button class="btn btn-ghost btn-sm" style="flex:1;" data-csv="logins" type="button">Login History</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Saved Reports Archive (<code>reports/</code>)</h2>
+                <div class="card-subtitle">Reports generated and stored on disk by the backend</div>
+              </div>
+              <button id="btn-refresh-reports" class="btn btn-ghost btn-sm" type="button">Refresh Archive</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Filename</th>
+                    <th>Size</th>
+                    <th>Generated At</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 8: LIVE API TESTER ===================== -->
+        <section id="view-tester" class="view-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Interactive API Security Sandbox</h2>
+                  <div class="card-subtitle">Fire real HTTP requests against the Flask backend &amp; watch monitoring react</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>Quick Preset Scenarios</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                    <button class="btn btn-ghost btn-sm preset-btn" data-method="GET" data-url="/api/protected/items" data-auth="1" data-body="" type="button">GET Items</button>
+                    <button class="btn btn-ghost btn-sm preset-btn" data-method="POST" data-url="/api/protected/items" data-auth="1" data-body='{"name":"Telemetry Gateway","category":"Security","sensitivity":"high"}' type="button">POST Item</button>
+                    <button class="btn btn-ghost btn-sm preset-btn" data-method="PUT" data-url="/api/protected/items/101" data-auth="1" data-body='{"status":"monitoring","sensitivity":"critical"}' type="button">PUT Item 101</button>
+                    <button class="btn btn-ghost btn-sm preset-btn" data-method="GET" data-url="/api/protected/items" data-auth="0" data-body="" type="button">Unauthorized (401)</button>
+                    <button class="btn btn-danger btn-sm preset-btn" data-method="GET" data-url="/api/protected/items?q=' OR 1=1--" data-auth="1" data-body="" type="button">SQLi Probe (400)</button>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;margin-bottom:14px;">
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Method</label>
+                    <select id="tester-method" class="form-control">
+                      <option value="GET">GET</option>
+                      <option value="POST">POST</option>
+                      <option value="PUT">PUT</option>
+                      <option value="DELETE">DELETE</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Endpoint</label>
+                    <input id="tester-url" class="form-control mono" type="text" value="/api/protected/items">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input id="tester-send-jwt" type="checkbox" checked>
+                    Attach current Bearer JWT Authorization header
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label for="tester-body">JSON Request Body (for POST / PUT)</label>
+                  <textarea id="tester-body" class="form-control mono" rows="4" placeholder='{"name": "Demo API"}'></textarea>
+                </div>
+
+                <button id="btn-tester-send" class="btn btn-primary btn-block" type="button">Send Live Request</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Response Inspector</h2>
+                  <div class="card-subtitle">Status code, latency, and rate-limit headers</div>
+                </div>
+                <span id="tester-status-badge" class="badge badge-purple">Idle</span>
+              </div>
+              <div class="card-body">
+                <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-bottom:12px;color:var(--ink-muted);" id="tester-meta">
+                  <span>Latency: —</span>
+                  <span>Rate Limit Remaining: —</span>
+                </div>
+                <pre id="tester-output" class="response-console">Select a preset or send a request to inspect live output.</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 9: USERS & RBAC ===================== -->
+        <section id="view-users" class="view-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">User Accounts &amp; Role-Based Access Control</h2>
+                <div class="card-subtitle">Manage roles (<code>admin</code>, <code>analyst</code>, <code>user</code>) and active states</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login (UTC)</th>
+                    <th>Save</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Alert Detail Modal -->
+  <div id="alert-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="alert-modal-title">Threat Alert Details</h3>
+        <button class="modal-close" data-close="alert-modal" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="alert-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Simulate Threat Modal -->
+  <div id="simulate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Simulate Threat Detection Event</h3>
+        <button class="modal-close" data-close="simulate-modal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="simulate-form">
+          <div class="form-group">
+            <label for="sim-type">Threat Type</label>
+            <select id="sim-type" class="form-control">
+              <option value="BRUTE_FORCE_ATTACK">BRUTE_FORCE_ATTACK (also blocks IP)</option>
+              <option value="FAILED_LOGIN_THRESHOLD">FAILED_LOGIN_THRESHOLD</option>
+              <option value="UNAUTHORIZED_ACCESS">UNAUTHORIZED_ACCESS</option>
+              <option value="SUSPICIOUS_IP">SUSPICIOUS_IP</option>
+              <option value="RATE_LIMIT_EXCEEDED">RATE_LIMIT_EXCEEDED</option>
+              <option value="ABNORMAL_FREQUENCY">ABNORMAL_FREQUENCY</option>
+              <option value="API_ABUSE">API_ABUSE</option>
+              <option value="UNUSUAL_API_ACTIVITY">UNUSUAL_API_ACTIVITY</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sim-severity">Severity</label>
+            <select id="sim-severity" class="form-control">
+              <option value="critical">Critical</option>
+              <option value="high" selected>High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sim-ip">Simulated Source IP</label>
+            <input id="sim-ip" class="form-control mono" type="text" value="203.0.113.200" required>
+          </div>
+          <button class="btn btn-lime btn-block" type="submit">Trigger Alert &amp; Notification Pipeline</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

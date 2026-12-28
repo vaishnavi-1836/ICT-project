@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "Secure API Access Monitoring & Threat Detection",
+    "description": "Complete Postman v2.1 collection covering registration, admin login, JWT auth, protected CRUD, unauthorized access, brute-force detection, rate limiting, SQLi abuse detection, simulation, and Gmail test delivery.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "jwt_token", "value": "" },
+    { "key": "user_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "2. User Registration",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) pm.collectionVariables.set('user_token', json.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Kavya Nair\",\n  \"email\": \"kavya.test@example.com\",\n  \"username\": \"kavya_test\",\n  \"password\": \"StrongPass123\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "3. Admin Login (Vaishnavi)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) pm.collectionVariables.set('jwt_token', json.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"vaishnavi127716@gmail.com\",\n  \"password\": \"ChangeMe@Admin2026!\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "4. Verify JWT (/api/auth/me)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/auth/me"
+      }
+    },
+    {
+      "name": "5. Protected GET Items",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/protected/items"
+      }
+    },
+    {
+      "name": "6. Protected POST Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Billing Gateway\",\n  \"category\": \"Finance\",\n  \"sensitivity\": \"critical\"\n}"
+        },
+        "url": "{{base_url}}/api/protected/items"
+      }
+    },
+    {
+      "name": "7. Protected PUT Item",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"monitoring\",\n  \"sensitivity\": \"high\"\n}"
+        },
+        "url": "{{base_url}}/api/protected/items/101"
+      }
+    },
+    {
+      "name": "8. Protected DELETE Item",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/protected/items/104"
+      }
+    },
+    {
+      "name": "9. Unauthorized Access (No JWT -> 401)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Forwarded-For", "value": "198.51.100.40" }],
+        "url": "{{base_url}}/api/protected/items"
+      }
+    },
+    {
+      "name": "10. Failed Login / Brute-Force Probe",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Forwarded-For", "value": "203.0.113.55" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"vaishnavi127716@gmail.com\",\n  \"password\": \"WrongPassword1\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "11. SQL Injection Abuse Probe (400)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/protected/items?q=' OR 1=1--"
+      }
+    },
+    {
+      "name": "12. Simulate Threat Alert",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"threat_type\": \"SUSPICIOUS_IP\",\n  \"severity\": \"critical\",\n  \"ip_address\": \"203.0.113.200\"\n}"
+        },
+        "url": "{{base_url}}/api/alerts/simulate"
+      }
+    },
+    {
+      "name": "13. Test Gmail Notification",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/admin/email-test"
+      }
+    },
+    {
+      "name": "14. Admin Dashboard Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/dashboard/overview"
+      }
+    },
+    {
+      "name": "15. Secure Logout (Revoke JWT)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+        "url": "{{base_url}}/api/auth/logout"
+      }
+    }
+  ]
+}
